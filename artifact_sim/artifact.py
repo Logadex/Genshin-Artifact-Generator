@@ -47,7 +47,10 @@ class Artifact:
             self.config,
             upgrade_rng=self._upgrade_rng,
         )
-        self.last_substat_state = bool(self._rng.choice([True, False], [0.5, 0.5]))
+        self.last_substat_state = self._rng.choice(
+            self.config.LAST_SUBSTAT_STATE,
+            self.config.LAST_SUBSTAT_STATE_PROBABILITIES,
+        )
         self.LVL = 0
         self.__timeline = {"Level 0": self.__main_dict__()}
 
@@ -132,3 +135,72 @@ class Artifact:
             self.LVL += 4
             self.__timeline[f"Level {self.LVL}"] = self.__main_dict__()
         return self
+    
+    @classmethod
+    def _from_validated_values(
+        cls,
+        rarity,
+        type,
+        main_stat,
+        affix,
+        last_substat_state,
+        config,
+        upgrade_seed=None,
+    ):
+        obj = cls.__new__(cls)
+
+        obj.config = config
+        obj._rng = RandomSource()
+        obj._upgrade_rng = RandomSource(seed=upgrade_seed)
+
+        obj.rarity = rarity
+        obj.type = type
+
+        obj.__object_main_stat = RV_Main_Stat.from_values(
+            artifact_rarity=rarity,
+            artifact_type=type,
+            main_attribute=main_stat[0],
+            value=main_stat[1],
+            rng=obj._rng,
+            config=config,
+        )
+
+        obj.__object_affix = RV_Artifact_Affix.from_values(
+            artifact_rarity=rarity,
+            main_attribute=main_stat[0],
+            affix=affix,
+            rng=obj._rng,
+            upgrade_rng=obj._upgrade_rng,
+            config=config,
+        )
+
+        obj.last_substat_state = last_substat_state
+        obj.LVL = 0
+        obj.__timeline = {"Level 0": obj.__main_dict__()}
+
+        return obj
+
+    @classmethod
+    def from_values(
+        cls,
+        rarity,
+        type,
+        main_stat,
+        affix,
+        last_substat_state,
+        config=None,
+        upgrade_seed=None,
+    ):
+        from .builder import ArtifactBuilder
+
+        builder = ArtifactBuilder(config=config)
+
+        return builder.build(
+            rarity=rarity,
+            type=type,
+            main_stat=main_stat,
+            affix=affix,
+            last_substat_state=last_substat_state,
+            upgrade_seed=upgrade_seed,
+            artifact_class=cls,
+        )

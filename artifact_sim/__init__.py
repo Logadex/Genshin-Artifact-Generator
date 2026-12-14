@@ -15,12 +15,13 @@ from .random_variables import (
     RV_Artifact_Affix,
     Sub_Attribute_init_VALUE,
 )
-
+from .builder import ArtifactBuilder
 __all__ = [
     "Artifact",
     "ArtifactConfig",
     "ArtifactGenerator",
     "SimulationEngine",
+    "ArtifactBuilder",
     "RandomSource",
     "RV_Artifact_Rarity",
     "RV_Artifact_Type",

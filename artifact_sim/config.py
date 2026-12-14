@@ -50,6 +50,8 @@ MAIN_ATTRIBUTE_VALUES_PER_LEVEL_MAP = {
     }
 }
 
+LAST_SUBSTAT_STATE = [True, False]
+LAST_SUBSTAT_STATE_PROBABILITIES = [0.5, 0.5]
 
 def _Main_Attribute_init_VALUE(rarity: str, main_attribute: str):
     if rarity == "5*":
@@ -207,6 +209,8 @@ class ArtifactConfig:
         "SUB_ATTRIBUTE_INIT_VALUES_MAP",
         "SUB_ATTRIBUTE_RELATIVE_WEIGHTS",
         "SUB_ATTRIBUTE_TOTAL_RELATIVE_WEIGHTS",
+        "LAST_SUBSTAT_STATE",
+        "LAST_SUBSTAT_STATE_PROBABILITIES",
     )
 
     def __init__(self, **overrides):
@@ -241,6 +245,14 @@ class ArtifactConfig:
                     f"Rarity {rarity!r} has no complete value tables. "
                     "The supplied source data currently supports only '5*'."
                 )
+        _validate_probability_pair(
+            self.LAST_SUBSTAT_STATE,
+            self.LAST_SUBSTAT_STATE_PROBABILITIES,
+            "last substat state",
+        )
+
+        if any(not isinstance(state, bool) for state in self.LAST_SUBSTAT_STATE):
+            raise ValueError("Last substat states must be booleans.")
         return True
 
 
@@ -276,6 +288,8 @@ __all__ = [
     "BUILD_MAIN_ATTRIBUTE_MAP_DISTRIBUTION",
     "BUILD_SUB_ATTRIBUTE_INIT_VALUES_MAP",
     "BUILD_SUB_ATTRIBUTE_RELATIVE_WEIGHTS",
+    "LAST_SUBSTAT_STATE",
+    "LAST_SUBSTAT_STATE_PROBABILITIES",
     "__ContantsBuild__",
     "ArtifactConfig",
 ]

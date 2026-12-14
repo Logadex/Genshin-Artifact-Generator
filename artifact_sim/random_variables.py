@@ -139,6 +139,28 @@ class RV_Main_Stat:
         self.LVL += levels
         self.main_attribute_current_VALUE = float(values[self.LVL])
         return self.get()
+    
+    @classmethod
+    def from_values(
+        cls,
+        artifact_rarity,
+        artifact_type,
+        main_attribute,
+        value,
+        rng=None,
+        config=None,
+    ):
+        obj = cls.__new__(cls)
+
+        obj.artifact_rarity = artifact_rarity
+        obj.artifact_type = artifact_type
+        obj.rng = _resolve_rng(rng)
+        obj.config = _resolve_config(config)
+        obj.main_attribute = main_attribute
+        obj.main_attribute_current_VALUE = float(value)
+        obj.LVL = 0
+
+        return obj
 
 
 class RV_Sub_Attribute:
@@ -269,6 +291,33 @@ class RV_Sub_Stat:
 
         return self.get()
 
+    @classmethod
+    def from_values(
+        cls,
+        artifact_rarity,
+        prev_artifact_attributes,
+        sub_attribute,
+        value,
+        rng=None,
+        upgrade_rng=None,
+        config=None,
+    ):
+        obj = cls.__new__(cls)
+
+        obj.artifact_rarity = artifact_rarity
+        obj.prev_artifact_attributes = list(prev_artifact_attributes)
+        obj.rng = _resolve_rng(rng)
+        obj.upgrade_rng = (
+            upgrade_rng if upgrade_rng is not None else obj.rng
+        )
+        obj.config = _resolve_config(config)
+        obj.sub_attribute = sub_attribute
+        obj.sub_attribute_current_VALUE = float(value)
+        obj.LVL = 0
+        obj.rolls = 0
+
+        return obj
+
 
 class RV_Artifact_Affix:
     """Random variable containing the four substat random-variable objects."""
@@ -377,4 +426,54 @@ class RV_Artifact_Affix:
             selected_sub_stat = self.upgrade_rng.choice(self.sub_stats)
             selected_sub_stat.upgrade()
         return self.get()
+    
+    @classmethod
+    def from_values(
+        cls,
+        artifact_rarity,
+        main_attribute,
+        affix,
+        rng=None,
+        upgrade_rng=None,
+        config=None,
+    ):
+        obj = cls.__new__(cls)
+
+        obj.artifact_rarity = artifact_rarity
+        obj.main_attribute = main_attribute
+        obj.rng = _resolve_rng(rng)
+        obj.upgrade_rng = (
+            upgrade_rng if upgrade_rng is not None else obj.rng
+        )
+        obj.config = _resolve_config(config)
+        obj.LVL = 0
+
+        previous_attributes = [main_attribute]
+
+        sub_stats = []
+
+        for index in range(1, 5):
+            attribute, value = affix[f"sub_stat_{index}"]
+
+            sub_stat = RV_Sub_Stat.from_values(
+                artifact_rarity=artifact_rarity,
+                prev_artifact_attributes=previous_attributes,
+                sub_attribute=attribute,
+                value=value,
+                rng=obj.rng,
+                upgrade_rng=obj.upgrade_rng,
+                config=obj.config,
+            )
+
+            sub_stats.append(sub_stat)
+            previous_attributes.append(attribute)
+
+        (
+            obj.__object_sub_stat_1,
+            obj.__object_sub_stat_2,
+            obj.__object_sub_stat_3,
+            obj.__object_sub_stat_4,
+        ) = sub_stats
+
+        return obj
 

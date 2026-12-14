@@ -1,6 +1,7 @@
 """Batch simulation and descriptive statistics."""
-
 from __future__ import annotations
+
+import random
 
 from collections import Counter
 from statistics import fmean
@@ -34,6 +35,53 @@ class SimulationEngine:
                 self.generator.upgrade(artifact, levels=target_level)
             artifacts.append(artifact)
         return artifacts
+
+    def run_upgrades(
+        self,
+        artifact: Artifact,
+        quantity: int,
+        target_level: int = 20,
+        upgrade_seed=None,
+    ) -> list[Artifact]:
+
+        if not isinstance(artifact, Artifact):
+            raise TypeError("artifact must be an Artifact instance.")
+
+        if artifact.LVL != 0:
+            raise ValueError("The base artifact must be at level 0.")
+
+        if not isinstance(quantity, int) or isinstance(quantity, bool):
+            raise TypeError("quantity must be an integer.")
+
+        if quantity < 0:
+            raise ValueError("quantity cannot be negative.")
+
+        if target_level not in (0, 4, 8, 12, 16, 20):
+            raise ValueError("Invalid target level.")
+
+        seed_source = random.Random(upgrade_seed)
+
+        results = []
+
+        for _ in range(quantity):
+            trial_seed = seed_source.getrandbits(64)
+
+            trial_artifact = Artifact.from_values(
+                rarity=artifact.rarity,
+                type=artifact.type,
+                main_stat=artifact.main_stat,
+                affix=artifact.affix,
+                last_substat_state=artifact.last_substat_state,
+                config=artifact.config,
+                upgrade_seed=trial_seed,
+            )
+
+            if target_level:
+                trial_artifact.upgrade(target_level)
+
+            results.append(trial_artifact)
+
+        return results
 
     @staticmethod
     def summarize(artifacts: Iterable[Artifact]) -> dict[str, Any]:
