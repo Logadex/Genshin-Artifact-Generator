@@ -103,6 +103,10 @@ class Artifact:
             "last_substat_state": self.last_substat_state,
             "LVL": self.LVL,
         }
+        
+    def history(self):
+        """Get the artifact's level-up history as a sequence of Artifact snapshots."""
+        return [copy.deepcopy(snapshot) for snapshot in self.__timeline.values()]
 
     def to_dict(self, include_history: bool = False) -> dict[str, Any]:
         result = copy.deepcopy(self.__main_dict__())

@@ -1,15 +1,15 @@
 from artifact_sim import ArtifactGenerator, SimulationEngine
 
 # The seed makes the sequence reproducible.
-generator = ArtifactGenerator(seed=42)
+generator = ArtifactGenerator(seed=15)
 
 # Generate one artifact at level 0.
 artifact = generator.generate()
-print(artifact)
 
 # Add 20 levels to that artifact.
 generator.upgrade(artifact, levels=20)
-print(artifact)
+for snapshot in artifact.history():
+    print(snapshot)
 
 # Generate and upgrade a batch to an absolute target level.
 # engine = SimulationEngine(generator)

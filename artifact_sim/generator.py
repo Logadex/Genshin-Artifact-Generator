@@ -15,9 +15,9 @@ class ArtifactGenerator:
     def __init__(
         self,
         seed=None,
+        upgrade_seed=None,
         rng: RandomSource | random.Random | None = None,
         config: ArtifactConfig | None = None,
-        upgrade_seed=None,
     ):
         if seed is not None and rng is not None:
             raise ValueError("Pass either seed or rng, not both.")
