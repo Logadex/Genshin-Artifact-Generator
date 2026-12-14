@@ -1,17 +1,18 @@
-from Objects import Artifact
-from time import time
+from artifact_sim import ArtifactGenerator, SimulationEngine
 
-START_TIME = time()
+# The seed makes the sequence reproducible.
+generator = ArtifactGenerator(seed=42)
 
-N = 15000
+# Generate one artifact at level 0.
+artifact = generator.generate()
+print(artifact)
 
-text = ""
-for i in range(N):
-    x = Artifact()
-    text += str(x) + "\n"
-    
-print(text)
+# Add 20 levels to that artifact.
+generator.upgrade(artifact, levels=20)
+print(artifact)
 
-END_TIME = time()
-print("Time taken by function: %f seconds" % (END_TIME - START_TIME))
-
+# Generate and upgrade a batch to an absolute target level.
+# engine = SimulationEngine(generator)
+# artifacts = engine.run(quantity=10_000, target_level=20)
+# summary = engine.summarize(artifacts)
+# print(summary["main_stat_frequencies"])

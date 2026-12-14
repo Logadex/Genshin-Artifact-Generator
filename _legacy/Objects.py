@@ -1,7 +1,7 @@
 import numpy as np
 
 from typing import Literal
-from Constants import *
+from _legacy.Constants import *
 
 class RV_Artifact_Rarity:
     
@@ -212,7 +212,7 @@ class RV_Sub_Stat:
         else:
             print("Max artifact level reached")
 
-class RV_Artiffact_Affix:
+class RV_Artifact_Affix:
     def __init__(self, artifact_rarity: Literal['1*', '2*', '3*', '4*', '5*'], main_attribute: str):
         """
         Random Variable. Artifact Affix
@@ -299,8 +299,8 @@ class Artifact:
         self.__object_main_stat = RV_Main_Stat(self.rarity, self.type)
         ## """The RV_Main_Stat object of the Artifact."""
         
-        self.__object_affix = RV_Artiffact_Affix(self.rarity, self.main_stat[0])
-        ## """The RV_Artiffact_Affix object of the Artifact."""
+        self.__object_affix = RV_Artifact_Affix(self.rarity, self.main_stat[0])
+        ## """The RV_Artifact_Affix object of the Artifact."""
         
         # True: Unlocked, False: Locked
         LAST_SUB_ATTRIBUTE_STATE = [True, False]
