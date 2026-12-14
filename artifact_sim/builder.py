@@ -1,9 +1,12 @@
+from enum import Enum
 
 from math import isclose, isfinite
 
 from .artifact import Artifact
 from .config import ArtifactConfig
 
+def _enum_value(value):
+    return value.value if isinstance(value, Enum) else value
 
 class ArtifactBuilder:
 
@@ -48,6 +51,22 @@ class ArtifactBuilder:
         upgrade_seed=None,
         artifact_class=Artifact,
     ):
+        
+        rarity = _enum_value(rarity)
+        type = _enum_value(type)
+        last_substat_state = _enum_value(last_substat_state)
+
+        main_attribute, main_value = main_stat
+
+        main_attribute = _enum_value(main_attribute)
+
+        main_stat = (main_attribute, main_value)
+
+        affix = {
+            key: (_enum_value(attribute), value)
+            for key, (attribute, value) in affix.items()
+        }
+        
         config = self.config
         config.validate()
 
@@ -217,6 +236,11 @@ class ArtifactBuilder:
             )
             if probability > 0
         ]
+    def upgrade(self, artifact: Artifact, levels: int = 4) -> Artifact:
+        if not isinstance(artifact, Artifact):
+            raise TypeError("artifact must be an Artifact instance.")
+
+        return artifact.upgrade(levels)
 
     def available_sub_stats(
         self,

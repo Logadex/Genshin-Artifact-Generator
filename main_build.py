@@ -1,29 +1,53 @@
-from artifact_sim import ArtifactBuilder, SimulationEngine
-
-builder = ArtifactBuilder()
-
-base_artifact = builder.build(
-    rarity="5*",
-    type="Goblet",
-    main_stat=("Pyro DMG Bonus", 7.0),
-    affix={
-        "sub_stat_1": ("CR", 3.89),
-        "sub_stat_2": ("CD", 7.77),
-        "sub_stat_3": ("ATK%", 4.66),
-        "sub_stat_4": ("ER", 5.18),
-    },
-    last_substat_state=True,
+from artifact_sim import (
+    ArtifactBuilder,
+    ArtifactConfig,
 )
 
-print(base_artifact)
-
-engine = SimulationEngine()
-
-results = engine.run_upgrades(
-    artifact=base_artifact,
-    quantity=10,
-    target_level=20,
-    upgrade_seed=42,
+from artifact_sim.enums import (
+    ArtifactRarity,
+    ArtifactType,
+    MainAttribute,
+    SubAttribute,
+    LastSubstatState,
 )
-for artifact in results:
-    print(artifact)
+
+config = ArtifactConfig()
+builder = ArtifactBuilder(config)
+
+rarity = ArtifactRarity.FIVE_STAR
+
+affix = {
+    "sub_stat_1": (
+        SubAttribute.CR,
+        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.CR][3],
+    ),
+    "sub_stat_2": (
+        SubAttribute.CD,
+        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.CD][3],
+    ),
+    "sub_stat_3": (
+        SubAttribute.ATK_PERCENT,
+        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.ATK_PERCENT][1],
+    ),
+    "sub_stat_4": (
+        SubAttribute.ER,
+        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.ER][1],
+    ),
+}
+
+artifact = builder.build(
+    rarity=rarity,
+    type=ArtifactType.GOBLET,
+    main_stat=(
+        MainAttribute.PYRO_DMG_BONUS,
+        config.MAIN_ATTRIBUTE_INIT_VALUE_MAP[rarity][
+            MainAttribute.PYRO_DMG_BONUS.value
+        ],
+    ),
+    affix=affix,
+    last_substat_state=LastSubstatState.LOCKED
+)
+
+builder.upgrade(artifact, levels=20)
+for snapshot in artifact.history():
+    print(snapshot)

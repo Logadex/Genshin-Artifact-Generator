@@ -32,4 +32,16 @@ __all__ = [
     "RV_Artifact_Affix",
     "RV_Artiffact_Affix",
     "Sub_Attribute_init_VALUE",
+    "ArtifactRarity",
+    "ArtifactType",
+    "MainAttribute",
+    "SubAttribute",
+    "LastSubstatState",
 ]
+from .enums import (
+    ArtifactRarity,
+    ArtifactType,
+    MainAttribute,
+    SubAttribute,
+    LastSubstatState,
+)
