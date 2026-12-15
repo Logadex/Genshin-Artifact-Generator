@@ -123,3 +123,165 @@ class SimulationEngine:
             "mean_artifact_level": fmean(item.LVL for item in items) if items else 0.0,
             "mean_main_stat_value": fmean(item.main_stat[1] for item in items) if items else 0.0,
         }
+
+    @staticmethod
+    def summarize_upgrades(artifacts: Iterable[Artifact]) -> dict[str, Any]:
+        items = list(artifacts)
+
+        if not items:
+            return {
+                "artifact_count": 0,
+                "total_upgrade_rolls": 0,
+                "rows": [],
+            }
+
+        roll_counts = Counter()
+        hit_counts = Counter()
+        final_values = {}
+        levels = Counter()
+
+        for artifact in items:
+            levels[artifact.LVL] += 1
+
+            for sub_stat in artifact.sub_stat_objects:
+                attribute = sub_stat.sub_attribute
+
+                roll_counts[attribute] += sub_stat.rolls
+
+                final_values.setdefault(attribute, []).append(
+                    sub_stat.sub_attribute_current_VALUE
+                )
+
+                if sub_stat.rolls > 0:
+                    hit_counts[attribute] += 1
+
+        total_rolls = sum(roll_counts.values())
+        rows = []
+
+        for attribute, rolls in roll_counts.items():
+            rows.append({
+                "attribute": attribute,
+                "total_rolls": rolls,
+                "roll_share": rolls / total_rolls if total_rolls else 0.0,
+                "mean_rolls_per_artifact": rolls / len(items),
+                "trials_with_roll": hit_counts[attribute],
+                "trial_hit_rate": hit_counts[attribute] / len(items),
+                "mean_final_value": fmean(final_values[attribute]),
+            })
+
+        rows.sort(key=lambda row: (-row["total_rolls"], row["attribute"]))
+
+        return {
+            "artifact_count": len(items),
+            "total_upgrade_rolls": total_rolls,
+            "level_counts": dict(levels),
+            "rows": rows,
+        }
+        
+    
+    @staticmethod
+    def format_summary(summary: dict[str, Any]) -> str:
+        if summary["artifact_count"] == 0:
+            return "No artifacts to summarize."
+
+        lines = [
+            "=" * 55,
+            "ARTIFACT SIMULATION SUMMARY".center(55),
+            "=" * 55,
+            f"Artifacts: {summary['artifact_count']:,}",
+            f"Mean artifact level: {summary['mean_artifact_level']:.2f}",
+            (
+                "Fourth substat unlocked: "
+                f"{summary['fourth_substat_unlocked_count']:,} "
+                f"({summary['fourth_substat_unlocked_frequency']:.2%})"
+            ),
+        ]
+
+        def add_section(title, count_key, frequency_key):
+            counts = summary[count_key]
+            frequencies = summary[frequency_key]
+
+            if not counts:
+                return
+
+            lines.extend([
+                "",
+                title,
+                "-" * 55,
+                f"{'Attribute':<26}{'Count':>12}{'Share':>12}",
+            ])
+
+            for name in sorted(counts, key=lambda key: -counts[key]):
+                lines.append(
+                    f"{name:<26}{counts[name]:>12,}"
+                    f"{frequencies[name]:>11.2%}"
+                )
+
+        add_section(
+            "ARTIFACT TYPES",
+            "type_counts",
+            "type_frequencies",
+        )
+
+        add_section(
+            "MAIN ATTRIBUTES",
+            "main_stat_counts",
+            "main_stat_frequencies",
+        )
+
+        add_section(
+            "GENERATED SUBATTRIBUTES",
+            "sub_stat_counts",
+            "sub_stat_frequencies",
+        )
+
+        add_section(
+            "VISIBLE SUBATTRIBUTES",
+            "visible_sub_stat_counts",
+            "visible_sub_stat_frequencies",
+        )
+
+        lines.append("=" * 55)
+
+        return "\n".join(lines)
+
+
+    @staticmethod
+    def format_upgrade_summary(summary: dict[str, Any]) -> str:
+        if summary["artifact_count"] == 0:
+            return "No upgrade results to summarize."
+
+        lines = [
+            "=" * 100,
+            "ARTIFACT UPGRADE SIMULATION".center(100),
+            "=" * 100,
+            f"Experiments: {summary['artifact_count']:,}",
+            f"Total substat upgrade rolls: {summary['total_upgrade_rolls']:,}",
+            f"Final levels: {summary['level_counts']}",
+            "",
+            (
+                f"{'Substat':<12}"
+                f"{'Rolls':>10}"
+                f"{'Roll Share':>13}"
+                f"{'Avg/Runs':>12}"
+                f"{'Hit Runs':>12}"
+                f"{'Hit Rate':>12}"
+                f"{'Mean Value':>14}"
+            ),
+            "-" * 100,
+        ]
+
+        for row in summary["rows"]:
+            lines.append(
+                f"{row['attribute']:<12}"
+                f"{row['total_rolls']:>10,}"
+                f"{row['roll_share']:>12.2%}"
+                f"{row['mean_rolls_per_artifact']:>12.3f}"
+                f"{row['trials_with_roll']:>12,}"
+                f"{row['trial_hit_rate']:>11.2%}"
+                f"{row['mean_final_value']:>14.3f}"
+            )
+
+        lines.append("=" * 100)
+
+        return "\n".join(lines)
