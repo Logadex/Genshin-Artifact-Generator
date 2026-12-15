@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
-from typing import Any
+from typing import Any, Literal
+
+from artifact_sim.literal import Affix, MainStat
 
 from .config import ArtifactConfig
 from .random_source import RandomSource
@@ -13,7 +15,6 @@ from .random_variables import (
     RV_Artifact_Affix,
     RV_Main_Stat,
 )
-
 
 class Artifact:
     """Genshin Impact artifact built from explicit random-variable objects."""
@@ -139,11 +140,15 @@ class Artifact:
     @classmethod
     def _from_validated_values(
         cls,
-        rarity,
-        type,
-        main_stat,
-        affix,
-        last_substat_state,
+        rarity: Literal[
+            "1*", "2*", "3*", "4*", "5*"
+        ],
+        type: Literal[
+            "Flower", "Feather", "Sands", "Goblet", "Circlet"
+        ],
+        main_stat: MainStat,
+        affix: Affix,
+        last_substat_state: bool,
         config,
         upgrade_seed=None,
     ):
@@ -183,11 +188,15 @@ class Artifact:
     @classmethod
     def from_values(
         cls,
-        rarity,
-        type,
-        main_stat,
-        affix,
-        last_substat_state,
+        rarity: Literal[
+            "1*", "2*", "3*", "4*", "5*"
+        ],
+        type: Literal[
+            "Flower", "Feather", "Sands", "Goblet", "Circlet"
+        ],
+        main_stat: MainStat,
+        affix: Affix,
+        last_substat_state: bool,
         config=None,
         upgrade_seed=None,
     ):

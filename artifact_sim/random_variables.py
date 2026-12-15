@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Mapping
 
 from .config import ArtifactConfig
 from .random_source import RandomSource
-
-
-ArtifactRarity = Literal["1*", "2*", "3*", "4*", "5*"]
-ArtifactType = Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"]
 
 
 def _resolve_config(config: ArtifactConfig | None) -> ArtifactConfig:
@@ -21,8 +17,8 @@ def _resolve_rng(rng: RandomSource | None) -> RandomSource:
 
 
 def Sub_Attribute_init_VALUE(
-    artifact_rarity: ArtifactRarity,
-    sub_attribute: str,
+    artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+    sub_attribute: Literal["HP", "ATK", "DEF", "HP%", "ATK%","CR", "CD"],
     rng: RandomSource | None = None,
     config: ArtifactConfig | None = None,
 ) -> float:
@@ -49,7 +45,7 @@ class RV_Artifact_Rarity:
     def distribution(self) -> dict[str, float]:
         return dict(zip(self.config.RARITY, self.config.RARITY_PROBABILITIES))
 
-    def rnd(self) -> ArtifactRarity:
+    def rnd(self) -> Literal["1*", "2*", "3*", "4*", "5*"]:
         return str(self.rng.choice(self.config.RARITY, self.config.RARITY_PROBABILITIES))
 
 
@@ -64,7 +60,7 @@ class RV_Artifact_Type:
     def distribution(self) -> dict[str, float]:
         return dict(zip(self.config.TYPE, self.config.TYPE_PROBABILITIES))
 
-    def rnd(self) -> ArtifactType:
+    def rnd(self) -> Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"]:
         return str(self.rng.choice(self.config.TYPE, self.config.TYPE_PROBABILITIES))
 
 
@@ -73,7 +69,7 @@ class RV_Main_Attribute:
 
     def __init__(
         self,
-        artifact_type: ArtifactType,
+        artifact_type: Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"],
         rng: RandomSource | None = None,
         config: ArtifactConfig | None = None,
     ):
@@ -99,8 +95,8 @@ class RV_Main_Stat:
 
     def __init__(
         self,
-        artifact_rarity: ArtifactRarity,
-        artifact_type: ArtifactType,
+        artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+        artifact_type: Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"],
         rng: RandomSource | None = None,
         config: ArtifactConfig | None = None,
     ):
@@ -143,10 +139,19 @@ class RV_Main_Stat:
     @classmethod
     def from_values(
         cls,
-        artifact_rarity,
+        artifact_rarity: Literal[
+            "1*", "2*", "3*", "4*", "5*"
+        ],
         artifact_type,
-        main_attribute,
-        value,
+        main_attribute: Literal[
+            "HP", "ATK", "HP%", "ATK%", "DEF%",
+            "ER", "EM", "CD", "CR", "HB", "PDB",
+            "Pyro DMG Bonus", "Hydro DMG Bonus",
+            "Electro DMG Bonus", "Cryo DMG Bonus",
+            "Geo DMG Bonus", "Anemo DMG Bonus",
+            "Dendro DMG Bonus",
+        ],
+        value: float,
         rng=None,
         config=None,
     ):
@@ -168,7 +173,7 @@ class RV_Sub_Attribute:
 
     def __init__(
         self,
-        artifact_rarity: ArtifactRarity,
+        artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
         rng: RandomSource | None = None,
         config: ArtifactConfig | None = None,
     ):
@@ -180,7 +185,7 @@ class RV_Sub_Attribute:
                 f"No subattribute weights configured for rarity {artifact_rarity!r}."
             )
 
-    def independent_rnd(self, sub_attribute: str):
+    def independent_rnd(self, sub_attribute: Literal["HP", "ATK", "DEF", "HP%", "ATK%","CR", "CD"]):
         return (
             sub_attribute,
             Sub_Attribute_init_VALUE(
@@ -193,7 +198,7 @@ class RV_Sub_Attribute:
 
     def Sub_Attribute_probability(
         self,
-        sub_attribute: str,
+        sub_attribute: Literal["HP", "ATK", "DEF", "HP%", "ATK%","CR", "CD"],
         not_available_attributes: list,
         rarity: str = "5*",
     ):
@@ -234,8 +239,11 @@ class RV_Sub_Stat:
 
     def __init__(
         self,
-        artifact_rarity: ArtifactRarity,
-        prev_artifact_attributes: list,
+        artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+        prev_artifact_attributes: list[Literal[
+            "HP", "ATK", "DEF", "HP%", "ATK%",
+            "DEF%", "ER", "EM", "CR", "CD"
+        ]],
         rng: RandomSource | None = None,
         config: ArtifactConfig | None = None,
         *,
@@ -294,13 +302,21 @@ class RV_Sub_Stat:
     @classmethod
     def from_values(
         cls,
-        artifact_rarity,
-        prev_artifact_attributes,
-        sub_attribute,
-        value,
-        rng=None,
-        upgrade_rng=None,
-        config=None,
+        artifact_rarity: Literal[
+            "1*", "2*", "3*", "4*", "5*"
+        ],
+        prev_artifact_attributes: list[Literal[
+            "HP", "ATK", "DEF", "HP%", "ATK%",
+            "DEF%", "ER", "EM", "CR", "CD"
+        ]],
+        sub_attribute: Literal[
+            "HP", "ATK", "DEF", "HP%", "ATK%",
+            "DEF%", "ER", "EM", "CR", "CD"
+        ],
+        value: float,
+        rng: RandomSource | None = None,
+        upgrade_rng: RandomSource | None = None,
+        config: ArtifactConfig | None = None,
     ):
         obj = cls.__new__(cls)
 
@@ -324,8 +340,15 @@ class RV_Artifact_Affix:
 
     def __init__(
         self,
-        artifact_rarity: ArtifactRarity,
-        main_attribute: str,
+        artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+        main_attribute: Literal[
+            "HP", "ATK", "HP%", "ATK%", "DEF%",
+            "ER", "EM", "CD", "CR", "HB", "PDB",
+            "Pyro DMG Bonus", "Hydro DMG Bonus",
+            "Electro DMG Bonus", "Cryo DMG Bonus",
+            "Geo DMG Bonus", "Anemo DMG Bonus",
+            "Dendro DMG Bonus",
+        ],
         rng: RandomSource | None = None,
         config: ArtifactConfig | None = None,
         *,
@@ -411,28 +434,44 @@ class RV_Artifact_Affix:
     def upgrade(self, levels=4, roll_count: int | None = None):
         if not isinstance(levels, int) or isinstance(levels, bool):
             raise TypeError("levels must be an integer.")
+        
         if levels <= 0 or levels % 4 != 0:
             raise ValueError("levels must be a positive multiple of 4.")
+        
         if self.LVL + levels > 20:
             raise ValueError("The affix cannot exceed artifact level 20.")
+        
         expected_rolls = levels // 4
         actual_rolls = expected_rolls if roll_count is None else roll_count
+        
         if not isinstance(actual_rolls, int) or isinstance(actual_rolls, bool):
             raise TypeError("roll_count must be an integer.")
+        
         if actual_rolls < 0 or actual_rolls > expected_rolls:
             raise ValueError("roll_count must be between 0 and levels // 4.")
+        
         self.LVL += levels
+        
         for _ in range(actual_rolls):
             selected_sub_stat = self.upgrade_rng.choice(self.sub_stats)
             selected_sub_stat.upgrade()
+            
         return self.get()
+    
     
     @classmethod
     def from_values(
         cls,
-        artifact_rarity,
-        main_attribute,
-        affix,
+        artifact_rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+        main_attribute: Literal[
+            "HP", "ATK", "HP%", "ATK%", "DEF%",
+            "ER", "EM", "CD", "CR", "HB", "PDB",
+            "Pyro DMG Bonus", "Hydro DMG Bonus",
+            "Electro DMG Bonus", "Cryo DMG Bonus",
+            "Geo DMG Bonus", "Anemo DMG Bonus",
+            "Dendro DMG Bonus",
+        ],
+        affix: Mapping[str, tuple[str, float]],
         rng=None,
         upgrade_rng=None,
         config=None,
@@ -448,12 +487,31 @@ class RV_Artifact_Affix:
         obj.config = _resolve_config(config)
         obj.LVL = 0
 
-        previous_attributes = [main_attribute]
+        expected_keys = (
+            "sub_stat_1",
+            "sub_stat_2",
+            "sub_stat_3",
+            "sub_stat_4",
+        )
 
+        if not isinstance(affix, Mapping):
+            raise TypeError("affix must be a mapping.")
+
+        if set(affix) != set(expected_keys):
+            raise ValueError("affix must contain exactly four substats.")
+
+        previous_attributes = [main_attribute]
         sub_stats = []
 
-        for index in range(1, 5):
-            attribute, value = affix[f"sub_stat_{index}"]
+        for key in expected_keys:
+            entry = affix[key]
+
+            if not isinstance(entry, (tuple, list)) or len(entry) != 2:
+                raise ValueError(
+                    f"{key} must contain an (attribute, value) pair."
+                )
+
+            attribute, value = entry
 
             sub_stat = RV_Sub_Stat.from_values(
                 artifact_rarity=artifact_rarity,
@@ -476,4 +534,5 @@ class RV_Artifact_Affix:
         ) = sub_stats
 
         return obj
+
 

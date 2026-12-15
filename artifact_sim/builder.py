@@ -1,7 +1,9 @@
+
 from enum import Enum
 
 from math import isclose, isfinite
-
+from typing import Literal
+from .literal import MainStat, SubStat, Affix
 from .artifact import Artifact
 from .config import ArtifactConfig
 
@@ -40,33 +42,54 @@ class ArtifactBuilder:
         raise ValueError(
             f"{label} is not an allowed configured value."
         )
-
+   
     def build(
         self,
-        rarity,
-        type,
-        main_stat,
-        affix,
-        last_substat_state,
+        rarity: Literal["1*", "2*", "3*", "4*", "5*"],
+        type: Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"],
+        main_stat: MainStat,
+        affix: Affix,
+        last_substat_state: bool,
         upgrade_seed=None,
         artifact_class=Artifact,
-    ):
-        
+    ) -> Artifact:
+
         rarity = _enum_value(rarity)
         type = _enum_value(type)
         last_substat_state = _enum_value(last_substat_state)
-
-        main_attribute, main_value = main_stat
-
-        main_attribute = _enum_value(main_attribute)
-
-        main_stat = (main_attribute, main_value)
-
-        affix = {
-            key: (_enum_value(attribute), value)
-            for key, (attribute, value) in affix.items()
-        }
         
+        if not isinstance(main_stat, MainStat):
+            raise TypeError("main_stat must be a MainStat instance.")
+
+        main_attribute = _enum_value(main_stat.attribute)
+        main_value = main_stat.value
+
+        if not isinstance(affix, Affix):
+            raise TypeError("affix must be an Affix instance.")
+
+        expected_affix_keys = (
+            "sub_stat_1",
+            "sub_stat_2",
+            "sub_stat_3",
+            "sub_stat_4",
+        )
+
+        normalized_affix = {}
+
+        for key in expected_affix_keys:
+            sub_stat = getattr(affix, key)
+
+            if sub_stat is None:
+                raise ValueError(f"{key} cannot be empty.")
+            
+            if not isinstance(sub_stat, SubStat):
+                raise TypeError(f"{key} must be a SubStat instance.")
+
+            normalized_affix[key] = (
+                _enum_value(sub_stat.attribute),
+                sub_stat.value,
+            )
+
         config = self.config
         config.validate()
 
@@ -74,6 +97,7 @@ class ArtifactBuilder:
             raise ValueError(f"Unknown rarity: {rarity}")
 
         rarity_index = config.RARITY.index(rarity)
+
         self._validate_probability(
             config.RARITY_PROBABILITIES[rarity_index],
             "Rarity",
@@ -95,17 +119,11 @@ class ArtifactBuilder:
             raise ValueError(f"Unknown artifact type: {type}")
 
         type_index = config.TYPE.index(type)
+
         self._validate_probability(
             config.TYPE_PROBABILITIES[type_index],
             "Artifact type",
         )
-
-        if not isinstance(main_stat, (tuple, list)) or len(main_stat) != 2:
-            raise ValueError(
-                "main_stat must be an (attribute, value) pair."
-            )
-
-        main_attribute, main_value = main_stat
 
         if main_attribute not in config.MAIN_ATTRIBUTE:
             raise ValueError(
@@ -133,31 +151,11 @@ class ArtifactBuilder:
             "Main stat value",
         )
 
-        expected_affix_keys = [
-            "sub_stat_1",
-            "sub_stat_2",
-            "sub_stat_3",
-            "sub_stat_4",
-        ]
-
-        if not isinstance(affix, dict) or set(affix) != set(expected_affix_keys):
-            raise ValueError(
-                "affix must contain exactly sub_stat_1, sub_stat_2, "
-                "sub_stat_3 and sub_stat_4."
-            )
-
         selected_attributes = set()
-        normalized_affix = {}
+        validated_affix = {}
 
         for key in expected_affix_keys:
-            entry = affix[key]
-
-            if not isinstance(entry, (tuple, list)) or len(entry) != 2:
-                raise ValueError(
-                    f"{key} must be an (attribute, value) pair."
-                )
-
-            attribute, value = entry
+            attribute, value = normalized_affix[key]
 
             if attribute not in config.SUB_ATTRIBUTE:
                 raise ValueError(
@@ -189,7 +187,7 @@ class ArtifactBuilder:
             )
 
             selected_attributes.add(attribute)
-            normalized_affix[key] = (attribute, value)
+            validated_affix[key] = (attribute, value)
 
         if not isinstance(last_substat_state, bool):
             raise TypeError("last_substat_state must be bool.")
@@ -212,13 +210,14 @@ class ArtifactBuilder:
             rarity=rarity,
             type=type,
             main_stat=(main_attribute, main_value),
-            affix=normalized_affix,
+            affix=validated_affix,
             last_substat_state=last_substat_state,
             config=config,
             upgrade_seed=upgrade_seed,
         )
 
-    def available_main_stats(self, artifact_type):
+
+    def available_main_stats(self, artifact_type: Literal["Flower", "Feather", "Sands", "Goblet", "Circlet"]):
         if artifact_type not in self.config.TYPE:
             raise ValueError(
                 f"Unknown artifact type: {artifact_type}"
@@ -244,8 +243,17 @@ class ArtifactBuilder:
 
     def available_sub_stats(
         self,
-        rarity,
-        main_attribute,
+        rarity: Literal[
+            "1*", "2*", "3*", "4*", "5*"
+        ],
+        main_attribute: Literal[
+            "HP", "ATK", "HP%", "ATK%", "DEF%",
+            "ER", "EM", "CD", "CR", "HB", "PDB",
+            "Pyro DMG Bonus", "Hydro DMG Bonus",
+            "Electro DMG Bonus", "Cryo DMG Bonus",
+            "Geo DMG Bonus", "Anemo DMG Bonus",
+            "Dendro DMG Bonus",
+        ],
         selected=(),
     ):
         if rarity not in self.config.SUB_ATTRIBUTE_RELATIVE_WEIGHTS:

@@ -7,6 +7,7 @@ from collections import Counter
 from statistics import fmean
 from typing import Any, Iterable
 
+from .literal import MainStat, SubStat, Affix
 from .artifact import Artifact
 from .generator import ArtifactGenerator
 
@@ -36,6 +37,7 @@ class SimulationEngine:
             artifacts.append(artifact)
         return artifacts
 
+    
     def run_upgrades(
         self,
         artifact: Artifact,
@@ -56,10 +58,37 @@ class SimulationEngine:
         if quantity < 0:
             raise ValueError("quantity cannot be negative.")
 
+        if not isinstance(target_level, int) or isinstance(target_level, bool):
+            raise TypeError("target_level must be an integer.")
+
         if target_level not in (0, 4, 8, 12, 16, 20):
             raise ValueError("Invalid target level.")
 
         seed_source = random.Random(upgrade_seed)
+
+        base_main_stat = MainStat(
+            attribute=artifact.main_stat[0],
+            value=artifact.main_stat[1],
+        )
+
+        base_affix = Affix(
+            sub_stat_1=SubStat(
+                attribute=artifact.affix["sub_stat_1"][0],
+                value=artifact.affix["sub_stat_1"][1],
+            ),
+            sub_stat_2=SubStat(
+                attribute=artifact.affix["sub_stat_2"][0],
+                value=artifact.affix["sub_stat_2"][1],
+            ),
+            sub_stat_3=SubStat(
+                attribute=artifact.affix["sub_stat_3"][0],
+                value=artifact.affix["sub_stat_3"][1],
+            ),
+            sub_stat_4=SubStat(
+                attribute=artifact.affix["sub_stat_4"][0],
+                value=artifact.affix["sub_stat_4"][1],
+            ),
+        )
 
         results = []
 
@@ -69,8 +98,8 @@ class SimulationEngine:
             trial_artifact = Artifact.from_values(
                 rarity=artifact.rarity,
                 type=artifact.type,
-                main_stat=artifact.main_stat,
-                affix=artifact.affix,
+                main_stat=base_main_stat,
+                affix=base_affix,
                 last_substat_state=artifact.last_substat_state,
                 config=artifact.config,
                 upgrade_seed=trial_seed,
@@ -82,6 +111,7 @@ class SimulationEngine:
             results.append(trial_artifact)
 
         return results
+
 
     @staticmethod
     def summarize(artifacts: Iterable[Artifact]) -> dict[str, Any]:
