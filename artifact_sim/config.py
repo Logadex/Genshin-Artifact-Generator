@@ -1,3 +1,5 @@
+import copy
+
 RARITY = ['1*', '2*', '3*', '4*', '5*']
 RARITY_PROBABILITIES = [0, 0, 0, 0, 1.0]
 
@@ -188,7 +190,190 @@ def __ContantsBuild__():
 
 
 __ContantsBuild__()
-import copy
+
+
+
+
+class _RollValueNamespace:
+
+    def __init__(self, values):
+        self._values = values
+
+    @property
+    def ROLL_1(self) -> float:
+        return self._values[0]
+
+    @property
+    def ROLL_2(self) -> float:
+        return self._values[1]
+
+    @property
+    def ROLL_3(self) -> float:
+        return self._values[2]
+
+    @property
+    def ROLL_4(self) -> float:
+        return self._values[3]
+
+    def __getitem__(self, index):
+        return self._values[index]
+
+    def __len__(self):
+        return len(self._values)
+
+    def __iter__(self):
+        return iter(self._values)
+
+
+class _SubAttributeInitNamespace:
+
+    def __init__(self, values):
+        self._values = values
+
+    def _get(self, attribute):
+        return _RollValueNamespace(self._values[attribute])
+
+    @property
+    def HP(self) -> _RollValueNamespace:
+        return self._get("HP")
+
+    @property
+    def ATK(self) -> _RollValueNamespace:
+        return self._get("ATK")
+
+    @property
+    def DEF(self) -> _RollValueNamespace:
+        return self._get("DEF")
+
+    @property
+    def HP_PERCENT(self) -> _RollValueNamespace:
+        return self._get("HP%")
+
+    @property
+    def ATK_PERCENT(self) -> _RollValueNamespace:
+        return self._get("ATK%")
+
+    @property
+    def DEF_PERCENT(self) -> _RollValueNamespace:
+        return self._get("DEF%")
+
+    @property
+    def ER(self) -> _RollValueNamespace:
+        return self._get("ER")
+
+    @property
+    def EM(self) -> _RollValueNamespace:
+        return self._get("EM")
+
+    @property
+    def CR(self) -> _RollValueNamespace:
+        return self._get("CR")
+
+    @property
+    def CD(self) -> _RollValueNamespace:
+        return self._get("CD")
+
+
+class _MainAttributeInitNamespace:
+
+    def __init__(self, values):
+        self._values = values
+
+    def _get(self, attribute):
+        return self._values[attribute]
+
+    @property
+    def HP(self) -> float:
+        return self._get("HP")
+
+    @property
+    def ATK(self) -> float:
+        return self._get("ATK")
+
+    @property
+    def HP_PERCENT(self) -> float:
+        return self._get("HP%")
+
+    @property
+    def ATK_PERCENT(self) -> float:
+        return self._get("ATK%")
+
+    @property
+    def DEF_PERCENT(self) -> float:
+        return self._get("DEF%")
+
+    @property
+    def ER(self) -> float:
+        return self._get("ER")
+
+    @property
+    def EM(self) -> float:
+        return self._get("EM")
+
+    @property
+    def CD(self) -> float:
+        return self._get("CD")
+
+    @property
+    def CR(self) -> float:
+        return self._get("CR")
+
+    @property
+    def HB(self) -> float:
+        return self._get("HB")
+
+    @property
+    def PDB(self) -> float:
+        return self._get("PDB")
+
+    @property
+    def PYRO_DMG_BONUS(self) -> float:
+        return self._get("Pyro DMG Bonus")
+
+    @property
+    def HYDRO_DMG_BONUS(self) -> float:
+        return self._get("Hydro DMG Bonus")
+
+    @property
+    def ELECTRO_DMG_BONUS(self) -> float:
+        return self._get("Electro DMG Bonus")
+
+    @property
+    def CRYO_DMG_BONUS(self) -> float:
+        return self._get("Cryo DMG Bonus")
+
+    @property
+    def GEO_DMG_BONUS(self) -> float:
+        return self._get("Geo DMG Bonus")
+
+    @property
+    def ANEMO_DMG_BONUS(self) -> float:
+        return self._get("Anemo DMG Bonus")
+
+    @property
+    def DENDRO_DMG_BONUS(self) -> float:
+        return self._get("Dendro DMG Bonus")
+
+
+class _SubAttributeRarityNamespace:
+
+    def __init__(self, values):
+        self._values = values
+
+    @property
+    def FIVE_STARS(self) -> _SubAttributeInitNamespace:
+        return _SubAttributeInitNamespace(self._values["5*"])
+
+
+class _MainAttributeRarityNamespace:
+
+    def __init__(self, values):
+        self._values = values
+
+    @property
+    def FIVE_STARS(self) -> _MainAttributeInitNamespace:
+        return _MainAttributeInitNamespace(self._values["5*"])
+
 
 
 class ArtifactConfig:
@@ -255,6 +440,18 @@ class ArtifactConfig:
             raise ValueError("Last substat states must be booleans.")
         return True
 
+    @property
+    def SubAttributeInitValue(self) -> _SubAttributeRarityNamespace:
+        return _SubAttributeRarityNamespace(
+            self.SUB_ATTRIBUTE_INIT_VALUES_MAP
+        )
+
+
+    @property
+    def MainAttributeInitValue(self) -> _MainAttributeRarityNamespace:
+        return _MainAttributeRarityNamespace(
+            self.MAIN_ATTRIBUTE_INIT_VALUE_MAP
+        )
 
 def _validate_probability_pair(items, probabilities, label):
     if len(items) != len(probabilities):

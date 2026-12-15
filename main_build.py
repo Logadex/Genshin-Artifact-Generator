@@ -19,19 +19,19 @@ rarity = ArtifactRarity.FIVE_STAR
 affix = {
     "sub_stat_1": (
         SubAttribute.CR,
-        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.CR][3],
+        config.SubAttributeInitValue.FIVE_STARS.CR.ROLL_2,
     ),
     "sub_stat_2": (
         SubAttribute.CD,
-        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.CD][3],
+        config.SubAttributeInitValue.FIVE_STARS.CD.ROLL_3,
     ),
     "sub_stat_3": (
         SubAttribute.ATK_PERCENT,
-        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.ATK_PERCENT][1],
+        config.SubAttributeInitValue.FIVE_STARS.ATK_PERCENT.ROLL_1,
     ),
     "sub_stat_4": (
         SubAttribute.ER,
-        config.SUB_ATTRIBUTE_INIT_VALUES_MAP[rarity][SubAttribute.ER][1],
+        config.SubAttributeInitValue.FIVE_STARS.ER.ROLL_1,
     ),
 }
 
@@ -40,9 +40,7 @@ artifact = builder.build(
     type=ArtifactType.GOBLET,
     main_stat=(
         MainAttribute.PYRO_DMG_BONUS,
-        config.MAIN_ATTRIBUTE_INIT_VALUE_MAP[rarity][
-            MainAttribute.PYRO_DMG_BONUS.value
-        ],
+        config.MainAttributeInitValue.FIVE_STARS.PYRO_DMG_BONUS,
     ),
     affix=affix,
     last_substat_state=LastSubstatState.LOCKED
